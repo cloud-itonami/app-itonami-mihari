@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-mihari-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiMihari",
+  "ontologySha256": "ac9ade4b6bf489baede4238eaccf02f5db513434f4993ac62eec71078c0d6af1",
+  "ontologyMetadataSha256": "02418cd0c8a0e53a05c6692915589bd98391bdd8be1dab505ec30e0e27937387",
+  "sdkTreeSha256": "e76e00776469f7182d4bd226d1f6f32705a3282f2ebf3e4d87cafb7c5dbc0d1c",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "317d5c8a5666b9fd8f7ca48a4717af9e188787dd390af85b5c24caeb430403b7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "44352fefc34c82eecc98ecf370a1646500048d911c0ac37f8a9947a73ba788d4"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "2dab78722ac37073ad0f5d8ec841707c864f1557147198893e97401b08e1a044"
+    },
+    {
+      "path": "sdk/ontology/actions/exportSentryBundle.ts",
+      "sha256": "4ec5c1f6dc0c7d0c07e1575f14c84303e05c993ff8f7bc31c0e1005ad28cd510"
+    },
+    {
+      "path": "sdk/ontology/actions/groupEventsIntoIssue.ts",
+      "sha256": "9ae57fd8a1c7d36a59553ed4a6ad45be80c1c9c9ecde7759a0a2d97f8e76a6e3"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestEnvelope.ts",
+      "sha256": "a1d05e5227529af59577dfd345ad1fc5edf4202abc80d7dc38d444dabbf25d80"
+    },
+    {
+      "path": "sdk/ontology/actions/triageIssue.ts",
+      "sha256": "2a2c748b7c8a18b25343695894af64923160d7378965cd883e4c6486e4af247b"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyGuestParity.ts",
+      "sha256": "2b89a32a8f215ff25e090f1e97b8a50a43b7797a7145364bffd2b1547c8ebce0"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "ea5bda4ac99ced5b43356646c36f74391eb2c62f63c070fe761c2c20464a9588"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "1215f9433bd8fbf40ddb7ba3d2aaa1daac294ce1e3b4823439f303cc3da7ff14"
+    },
+    {
+      "path": "sdk/ontology/objects/ErrorEnvelope.ts",
+      "sha256": "e36c01eaf2aaff056d1b058f77ed4d6e0d1e92e9eef834757703cd16699e2bbd"
+    },
+    {
+      "path": "sdk/ontology/objects/ErrorEvent.ts",
+      "sha256": "4dfe7c228c74300193f77f88a7e65f6e28f7ceeafeebb62afa1d108e35f6d2ac"
+    },
+    {
+      "path": "sdk/ontology/objects/ExportBundle.ts",
+      "sha256": "521c1b76f88190d69aeedb12c35f70dbc64974aed3e96ee7cea7fc0573c495c9"
+    },
+    {
+      "path": "sdk/ontology/objects/GuestArtifact.ts",
+      "sha256": "5184c32805677c6d44ff80a171f40ee7c24617154bbd98a6400e1d9811803d53"
+    },
+    {
+      "path": "sdk/ontology/objects/IssueGroup.ts",
+      "sha256": "89b3a94bac95922a87a60db10d900c2cd16bf4af337a48821c46d140caa20463"
+    },
+    {
+      "path": "sdk/ontology/objects/TriageRecord.ts",
+      "sha256": "46901c5445ffa0630571681c13fb5aae73ccbabe0a3a14ecfdd5b738d335e5e7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
