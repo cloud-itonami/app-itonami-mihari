@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestEnvelope {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     byteLength: {
       displayName: 'ByteLength';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,12 +41,6 @@ export namespace ingestEnvelope {
       nullable: false;
       type: 'string';
     };
-    eventCount: {
-      displayName: 'EventCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -65,10 +59,28 @@ export namespace ingestEnvelope {
       nullable: false;
       type: 'timestamp';
     };
-    sourceFormat: {
-      displayName: 'SourceFormat';
+    isValid: {
+      displayName: 'IsValid';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourcePath: {
+      displayName: 'SourcePath';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +98,12 @@ export namespace ingestEnvelope {
   };
 
   /**
-   * Parse a Sentry-compatible envelope from file or API payload and create an ErrorEnvelope record with extracted events.
+   * Ingest a Sentry-compatible envelope from a local file or API response, creating an ErrorEnvelope record and extracting contained ErrorEvents.
    */
   export interface Params {
-    readonly artifactId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly byteLength: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +111,19 @@ export namespace ingestEnvelope {
 
     readonly envelopeId: ActionParam.PrimitiveType<'string'>;
 
-    readonly eventCount: ActionParam.PrimitiveType<'integer'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly ingestedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly sourceFormat?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isValid?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourcePath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace ingestEnvelope {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Parse a Sentry-compatible envelope from file or API payload and create an ErrorEnvelope record with extracted events.
+     * Ingest a Sentry-compatible envelope from a local file or API response, creating an ErrorEnvelope record and extracting contained ErrorEvents.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestEnvelope.Params,
@@ -132,29 +148,31 @@ export namespace ingestEnvelope {
 }
 
 /**
- * Parse a Sentry-compatible envelope from file or API payload and create an ErrorEnvelope record with extracted events.
+ * Ingest a Sentry-compatible envelope from a local file or API response, creating an ErrorEnvelope record and extracting contained ErrorEvents.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [artifactId]
  * @param {ActionParam.PrimitiveType<"integer">} byteLength
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} envelopeId
- * @param {ActionParam.PrimitiveType<"integer">} eventCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} ingestedAt
- * @param {ActionParam.PrimitiveType<"string">} [sourceFormat]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isValid]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourcePath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestEnvelope extends ActionDefinition<ingestEnvelope.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestEnvelope';
-    description: 'Parse a Sentry-compatible envelope from file or API payload and create an ErrorEnvelope record with extracted events.';
+    description: 'Ingest a Sentry-compatible envelope from a local file or API response, creating an ErrorEnvelope record and extracting contained ErrorEvents.';
     displayName: 'Ingest Envelope';
     modifiedEntities: {
       ErrorEnvelope: {

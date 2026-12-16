@@ -17,30 +17,39 @@ import type {
 
 export namespace TriageRecord {
   export type PropertyKeys =
-    | 'assignedLevel'
+    | 'assignee'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'issueId'
-    | 'notes'
+    | 'isEscalated'
+    | 'issueGroupId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'severity'
     | 'triagedAt'
     | 'triageId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workflowState';
+    | 'validationDigest';
 
   export interface Links {
-    readonly issue: $SingleLinkAccessor<IssueGroup>;
+    readonly triagedIssue: $SingleLinkAccessor<IssueGroup>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssignedLevel'
+     *   display name: 'Assignee'
      */
-    readonly assignedLevel: $PropType['string'] | undefined;
+    readonly assignee: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +77,33 @@ export namespace TriageRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IssueId'
+     *   display name: 'IsEscalated'
      */
-    readonly issueId: $PropType['string'] | undefined;
+    readonly isEscalated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Notes'
+     *   display name: 'IssueGroupId'
      */
-    readonly notes: $PropType['string'] | undefined;
+    readonly issueGroupId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Severity'
+     */
+    readonly severity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace TriageRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkflowState'
-     */
-    readonly workflowState: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface TriageRecord extends $ObjectTypeDefinition {
     strictProps: TriageRecord.StrictProps;
     requiredProps: 'triageId';
     apiName: 'TriageRecord';
-    description: 'A triage decision applied to an issue group, recording severity and workflow state.';
+    description: 'A triage decision applied to an issue group, capturing severity, assignee, and workflow state.';
     displayName: 'Triage Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface TriageRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      issue: $ObjectMetadata.Link<IssueGroup, false>;
+      triagedIssue: $ObjectMetadata.Link<IssueGroup, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'triageId';
@@ -161,9 +182,15 @@ export interface TriageRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssignedLevel'
+       *   display name: 'Assignee'
        */
-      assignedLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      assignee: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +218,33 @@ export interface TriageRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssueId'
+       *   display name: 'IsEscalated'
        */
-      issueId: $PropertyDef<'string', 'nullable', 'single'>;
+      isEscalated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Notes'
+       *   display name: 'IssueGroupId'
        */
-      notes: $PropertyDef<'string', 'nullable', 'single'>;
+      issueGroupId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Severity'
+       */
+      severity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +269,6 @@ export interface TriageRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkflowState'
-       */
-      workflowState: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.TriageRecord';
     status: 'ACTIVE';

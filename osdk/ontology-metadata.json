@@ -2,7 +2,7 @@
   "actionTypes": {
     "export-sentry-bundle": {
       "apiName": "export-sentry-bundle",
-      "description": "Generate an export bundle containing issue listings and events in Sentry-compatible JSON or envelope format.",
+      "description": "Generate a Sentry-compatible JSON and envelope export bundle from triaged IssueGroups, producing a new ExportBundle record.",
       "displayName": "Export Sentry Bundle",
       "operations": [
         {
@@ -18,6 +18,15 @@
           "description": "",
           "displayName": "BundleId",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -73,15 +82,6 @@
               }
             }
           }
-        },
-        "format": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Format",
-          "required": false,
-          "typeClasses": []
         },
         "generatedAt": {
           "dataType": {
@@ -127,6 +127,15 @@
             }
           }
         },
+        "isSentryCompatible": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSentryCompatible",
+          "required": false,
+          "typeClasses": []
+        },
         "issueCount": {
           "dataType": {
             "type": "integer"
@@ -134,6 +143,33 @@
           "description": "",
           "displayName": "IssueCount",
           "required": true,
+          "typeClasses": []
+        },
+        "issueGroupId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "IssueGroupId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +196,7 @@
     },
     "group-events-into-issue": {
       "apiName": "group-events-into-issue",
-      "description": "Apply Sentry grouping logic to cluster related ErrorEvents into a new IssueGroup.",
+      "description": "Group extracted ErrorEvents by fingerprint into an IssueGroup, computing firstSeenAt, lastSeenAt, and eventCount aggregates.",
       "displayName": "Group Events Into Issue",
       "operations": [
         {
@@ -169,12 +205,21 @@
         }
       ],
       "parameters": {
-        "bundleId": {
+        "artifactId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BundleId",
+          "displayName": "ArtifactId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -193,15 +238,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "eventCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EventCount",
           "required": true,
           "typeClasses": []
         },
@@ -240,6 +276,15 @@
               }
             }
           }
+        },
+        "fingerprint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Fingerprint",
+          "required": true,
+          "typeClasses": []
         },
         "firstSeenAt": {
           "dataType": {
@@ -294,12 +339,12 @@
           "required": false,
           "typeClasses": []
         },
-        "issueId": {
+        "issueGroupId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "IssueId",
+          "displayName": "IssueGroupId",
           "required": true,
           "typeClasses": []
         },
@@ -309,6 +354,24 @@
           },
           "description": "",
           "displayName": "LastSeenAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -345,7 +408,7 @@
     },
     "ingest-envelope": {
       "apiName": "ingest-envelope",
-      "description": "Parse a Sentry-compatible envelope from file or API payload and create an ErrorEnvelope record with extracted events.",
+      "description": "Ingest a Sentry-compatible envelope from a local file or API response, creating an ErrorEnvelope record and extracting contained ErrorEvents.",
       "displayName": "Ingest Envelope",
       "operations": [
         {
@@ -354,15 +417,6 @@
         }
       ],
       "parameters": {
-        "artifactId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ArtifactId",
-          "required": false,
-          "typeClasses": []
-        },
         "byteLength": {
           "dataType": {
             "type": "integer"
@@ -370,6 +424,15 @@
           "description": "",
           "displayName": "ByteLength",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -396,15 +459,6 @@
           },
           "description": "",
           "displayName": "EnvelopeId",
-          "required": true,
-          "typeClasses": []
-        },
-        "eventCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EventCount",
           "required": true,
           "typeClasses": []
         },
@@ -479,13 +533,40 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceFormat": {
+        "isValid": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsValid",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceFormat",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourcePath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourcePath",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +593,7 @@
     },
     "triage-issue": {
       "apiName": "triage-issue",
-      "description": "Apply a triage decision (severity, workflow state) to an IssueGroup and record the TriageRecord.",
+      "description": "Apply a triage decision to an IssueGroup, assigning severity, assignee, and optional escalation status.",
       "displayName": "Triage Issue",
       "operations": [
         {
@@ -521,13 +602,22 @@
         }
       ],
       "parameters": {
-        "assignedLevel": {
+        "assignee": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssignedLevel",
+          "displayName": "Assignee",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -610,22 +700,49 @@
             }
           }
         },
-        "issueId": {
+        "isEscalated": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "IssueId",
+          "displayName": "IsEscalated",
           "required": false,
           "typeClasses": []
         },
-        "notes": {
+        "issueGroupId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Notes",
+          "displayName": "IssueGroupId",
           "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "severity": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Severity",
+          "required": true,
           "typeClasses": []
         },
         "triageId": {
@@ -663,15 +780,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workflowState": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkflowState",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.triage-issue",
@@ -679,7 +787,7 @@
     },
     "verify-guest-parity": {
       "apiName": "verify-guest-parity",
-      "description": "Run parity tests comparing guest WASM output against adapter results and record verification status.",
+      "description": "Run parity tests between the WASM guest core and the adapter, recording the parityScore and validating the artifact digest.",
       "displayName": "Verify Guest Parity",
       "operations": [
         {
@@ -704,6 +812,15 @@
           "description": "",
           "displayName": "ByteSize",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "compiledAt": {
@@ -795,22 +912,31 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
-          "typeClasses": []
-        },
-        "targetTriple": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetTriple",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "parityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ParityScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -830,6 +956,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "wasmDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WasmDigest",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-guest-parity",
@@ -838,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-mihari under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ErrorEnvelope": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -965,12 +1092,21 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "guest",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "guest",
-          "foreignKeyPropertyApiName": "artifactId",
-          "linkTypeRid": "ri.GuestArtifact.guest-produces-artifact.ErrorEnvelope",
-          "objectTypeApiName": "GuestArtifact",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mihari-error-sentry-to-repository-anchor.ErrorEnvelope",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mihari-error-sentry-to-canonical-parent.ErrorEnvelope",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -978,7 +1114,7 @@
         "aliases": [],
         "apiName": "ErrorEnvelope",
         "datasources": [],
-        "description": "A Sentry-compatible envelope containing one or more events, ingested from file or API payload.",
+        "description": "A Sentry-compatible envelope containing one or more error events, ingested from local files or API responses.",
         "displayName": "Error Envelope",
         "icon": {
           "color": "#2D72D2",
@@ -988,24 +1124,24 @@
         "pluralDisplayName": "",
         "primaryKey": "envelopeId",
         "properties": {
-          "artifactId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ArtifactId",
-            "rid": "ri.ErrorEnvelope.artifactId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "byteLength": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "ByteLength",
             "rid": "ri.ErrorEnvelope.byteLength",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ErrorEnvelope.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1048,18 +1184,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eventCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EventCount",
-            "rid": "ri.ErrorEnvelope.eventCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1096,12 +1220,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceFormat": {
+          "isValid": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsValid",
+            "rid": "ri.ErrorEnvelope.isValid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceFormat",
-            "rid": "ri.ErrorEnvelope.sourceFormat",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ErrorEnvelope.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ErrorEnvelope.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourcePath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourcePath",
+            "rid": "ri.ErrorEnvelope.sourcePath",
             "status": {
               "type": "active"
             },
@@ -1142,7 +1302,7 @@
     "ErrorEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,9 +1311,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "envelope",
+          "apiName": "sourceEnvelope",
           "cardinality": "ONE",
-          "displayName": "envelope",
+          "displayName": "sourceEnvelope",
           "foreignKeyPropertyApiName": "envelopeId",
           "linkTypeRid": "ri.ErrorEnvelope.envelope-contains-event.ErrorEvent",
           "objectTypeApiName": "ErrorEnvelope",
@@ -1172,7 +1332,7 @@
         "aliases": [],
         "apiName": "ErrorEvent",
         "datasources": [],
-        "description": "A single Sentry-compatible error event extracted from an envelope.",
+        "description": "A single Sentry-compatible error event extracted from an envelope, representing one exception occurrence.",
         "displayName": "Error Event",
         "icon": {
           "color": "#2D72D2",
@@ -1182,24 +1342,24 @@
         "pluralDisplayName": "",
         "primaryKey": "eventId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.ErrorEvent.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ErrorEvent.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "culprit": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "Culprit",
-            "rid": "ri.ErrorEvent.culprit",
+            "displayName": "CreatedAt",
+            "rid": "ri.ErrorEvent.createdAt",
             "status": {
               "type": "active"
             },
@@ -1230,12 +1390,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "eventCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EventCount",
+            "rid": "ri.ErrorEvent.eventCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "eventId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "EventId",
             "rid": "ri.ErrorEvent.eventId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "exceptionType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExceptionType",
+            "rid": "ri.ErrorEvent.exceptionType",
             "status": {
               "type": "active"
             },
@@ -1266,24 +1450,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "level": {
+          "issueId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Level",
-            "rid": "ri.ErrorEvent.level",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "message": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Message",
-            "rid": "ri.ErrorEvent.message",
+            "displayName": "IssueId",
+            "rid": "ri.ErrorEvent.issueId",
             "status": {
               "type": "active"
             },
@@ -1302,12 +1474,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "platform": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Platform",
-            "rid": "ri.ErrorEvent.platform",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ErrorEvent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ErrorEvent.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stackTraceHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StackTraceHash",
+            "rid": "ri.ErrorEvent.stackTraceHash",
             "status": {
               "type": "active"
             },
@@ -1348,7 +1544,7 @@
     "ExportBundle": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1357,10 +1553,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "issues",
-          "cardinality": "MANY",
-          "displayName": "issues",
-          "linkTypeRid": "ri.ExportBundle.bundle-includes-issue.IssueGroup",
+          "apiName": "sourceIssues",
+          "cardinality": "ONE",
+          "displayName": "sourceIssues",
+          "foreignKeyPropertyApiName": "issueGroupId",
+          "linkTypeRid": "ri.IssueGroup.issue-group-feeds-export.ExportBundle",
           "objectTypeApiName": "IssueGroup",
           "status": "ACTIVE"
         }
@@ -1369,7 +1566,7 @@
         "aliases": [],
         "apiName": "ExportBundle",
         "datasources": [],
-        "description": "A generated export containing issue listings and events in Sentry-compatible JSON and envelope format.",
+        "description": "A Sentry-compatible JSON and envelope export bundle generated from triaged issue groups for external consumption.",
         "displayName": "Export Bundle",
         "icon": {
           "color": "#2D72D2",
@@ -1385,6 +1582,18 @@
             },
             "displayName": "BundleId",
             "rid": "ri.ExportBundle.bundleId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ExportBundle.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1439,18 +1648,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "format": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Format",
-            "rid": "ri.ExportBundle.format",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "generatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1475,12 +1672,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isSentryCompatible": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSentryCompatible",
+            "rid": "ri.ExportBundle.isSentryCompatible",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "issueCount": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "IssueCount",
             "rid": "ri.ExportBundle.issueCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "issueGroupId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "IssueGroupId",
+            "rid": "ri.ExportBundle.issueGroupId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ExportBundle.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ExportBundle.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1521,7 +1766,7 @@
     "GuestArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1530,11 +1775,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "processedEnvelopes",
+          "apiName": "validatedIssues",
           "cardinality": "MANY",
-          "displayName": "processedEnvelopes",
-          "linkTypeRid": "ri.GuestArtifact.guest-produces-artifact.ErrorEnvelope",
-          "objectTypeApiName": "ErrorEnvelope",
+          "displayName": "validatedIssues",
+          "linkTypeRid": "ri.GuestArtifact.guest-artifact-validates-issue.IssueGroup",
+          "objectTypeApiName": "IssueGroup",
           "status": "ACTIVE"
         }
       ],
@@ -1542,7 +1787,7 @@
         "aliases": [],
         "apiName": "GuestArtifact",
         "datasources": [],
-        "description": "A compiled WASM guest module with provenance and publication metadata, used for parity verification.",
+        "description": "A WASM guest module artifact with provenance metadata, used to verify that the browser-side computation matches the trusted core.",
         "displayName": "Guest Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1570,6 +1815,18 @@
             },
             "displayName": "ByteSize",
             "rid": "ri.GuestArtifact.byteSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GuestArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1636,24 +1893,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.GuestArtifact.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GuestArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetTriple": {
+          "parityScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ParityScore",
+            "rid": "ri.GuestArtifact.parityScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetTriple",
-            "rid": "ri.GuestArtifact.targetTriple",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GuestArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1683,6 +1952,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "wasmDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WasmDigest",
+            "rid": "ri.GuestArtifact.wasmDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.GuestArtifact",
@@ -1694,7 +1975,7 @@
     "IssueGroup": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1703,9 +1984,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "event",
+          "apiName": "memberEvents",
           "cardinality": "ONE",
-          "displayName": "event",
+          "displayName": "memberEvents",
           "foreignKeyPropertyApiName": "eventId",
           "linkTypeRid": "ri.ErrorEvent.event-belongs-to-issue.IssueGroup",
           "objectTypeApiName": "ErrorEvent",
@@ -1720,11 +2001,19 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "bundle",
+          "apiName": "validatingArtifact",
           "cardinality": "ONE",
-          "displayName": "bundle",
-          "foreignKeyPropertyApiName": "bundleId",
-          "linkTypeRid": "ri.ExportBundle.bundle-includes-issue.IssueGroup",
+          "displayName": "validatingArtifact",
+          "foreignKeyPropertyApiName": "artifactId",
+          "linkTypeRid": "ri.GuestArtifact.guest-artifact-validates-issue.IssueGroup",
+          "objectTypeApiName": "GuestArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "exportBundles",
+          "cardinality": "MANY",
+          "displayName": "exportBundles",
+          "linkTypeRid": "ri.IssueGroup.issue-group-feeds-export.ExportBundle",
           "objectTypeApiName": "ExportBundle",
           "status": "ACTIVE"
         }
@@ -1733,7 +2022,7 @@
         "aliases": [],
         "apiName": "IssueGroup",
         "datasources": [],
-        "description": "A grouping of related error events into a single issue, following Sentry grouping semantics.",
+        "description": "A group of error events sharing the same fingerprint, modeled after Sentry's issue grouping algorithm.",
         "displayName": "Issue Group",
         "icon": {
           "color": "#2D72D2",
@@ -1741,14 +2030,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "issueId",
+        "primaryKey": "issueGroupId",
         "properties": {
-          "bundleId": {
+          "artifactId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BundleId",
-            "rid": "ri.IssueGroup.bundleId",
+            "displayName": "ArtifactId",
+            "rid": "ri.IssueGroup.artifactId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IssueGroup.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1779,18 +2080,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eventCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EventCount",
-            "rid": "ri.IssueGroup.eventCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "eventId": {
             "dataType": {
               "type": "string"
@@ -1809,6 +2098,18 @@
             },
             "displayName": "ExecutionMode",
             "rid": "ri.IssueGroup.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "fingerprint": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Fingerprint",
+            "rid": "ri.IssueGroup.fingerprint",
             "status": {
               "type": "active"
             },
@@ -1851,12 +2152,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issueId": {
+          "issueGroupId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "IssueId",
-            "rid": "ri.IssueGroup.issueId",
+            "displayName": "IssueGroupId",
+            "rid": "ri.IssueGroup.issueGroupId",
             "status": {
               "type": "active"
             },
@@ -1869,6 +2170,30 @@
             },
             "displayName": "LastSeenAt",
             "rid": "ri.IssueGroup.lastSeenAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IssueGroup.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IssueGroup.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1914,14 +2239,14 @@
         },
         "rid": "ri.IssueGroup",
         "status": "ACTIVE",
-        "titleProperty": "issueId"
+        "titleProperty": "issueGroupId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "TriageRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1930,10 +2255,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "issue",
+          "apiName": "triagedIssue",
           "cardinality": "ONE",
-          "displayName": "issue",
-          "foreignKeyPropertyApiName": "issueId",
+          "displayName": "triagedIssue",
+          "foreignKeyPropertyApiName": "issueGroupId",
           "linkTypeRid": "ri.IssueGroup.issue-has-triage.TriageRecord",
           "objectTypeApiName": "IssueGroup",
           "status": "ACTIVE"
@@ -1943,7 +2268,7 @@
         "aliases": [],
         "apiName": "TriageRecord",
         "datasources": [],
-        "description": "A triage decision applied to an issue group, recording severity and workflow state.",
+        "description": "A triage decision applied to an issue group, capturing severity, assignee, and workflow state.",
         "displayName": "Triage Record",
         "icon": {
           "color": "#2D72D2",
@@ -1953,12 +2278,24 @@
         "pluralDisplayName": "",
         "primaryKey": "triageId",
         "properties": {
-          "assignedLevel": {
+          "assignee": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssignedLevel",
-            "rid": "ri.TriageRecord.assignedLevel",
+            "displayName": "Assignee",
+            "rid": "ri.TriageRecord.assignee",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TriageRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2013,24 +2350,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issueId": {
+          "isEscalated": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "IssueId",
-            "rid": "ri.TriageRecord.issueId",
+            "displayName": "IsEscalated",
+            "rid": "ri.TriageRecord.isEscalated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "notes": {
+          "issueGroupId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Notes",
-            "rid": "ri.TriageRecord.notes",
+            "displayName": "IssueGroupId",
+            "rid": "ri.TriageRecord.issueGroupId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TriageRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TriageRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "severity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Severity",
+            "rid": "ri.TriageRecord.severity",
             "status": {
               "type": "active"
             },
@@ -2084,18 +2457,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workflowState": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkflowState",
-            "rid": "ri.TriageRecord.workflowState",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.TriageRecord",
@@ -2103,54 +2464,176 @@
         "titleProperty": "triageId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mihariErrorSentryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "mihariErrorSentryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mihari-error-sentry-to-repository-anchor.ErrorEnvelope",
+          "objectTypeApiName": "ErrorEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mihariErrorSentryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "mihariErrorSentryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mihari-error-sentry-to-canonical-parent.ErrorEnvelope",
+          "objectTypeApiName": "ErrorEnvelope",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiMihari",
-    "description": "Ontology for a browser-local Sentry-compatible error tracking dapp that ingests envelopes and events, groups them into issues, triages, and exports in Sentry wire format.",
-    "displayName": "Mihari Error Watch",
+    "description": "Browser-local Sentry-compatible error tracking ontology covering envelope ingestion, event grouping, triage, guest artifact verification, and export bundle generation.",
+    "displayName": "Mihari Error Sentry Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-mihari-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

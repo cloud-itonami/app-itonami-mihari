@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ErrorEnvelope } from './ErrorEnvelope.js';
+import type { IssueGroup } from './IssueGroup.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,18 +19,21 @@ export namespace GuestArtifact {
   export type PropertyKeys =
     | 'artifactId'
     | 'byteSize'
+    | 'canonicalTargetId'
     | 'compiledAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'targetTriple'
+    | 'ontologyVerificationState'
+    | 'parityScore'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wasmDigest';
 
   export interface Links {
-    readonly processedEnvelopes: ErrorEnvelope.ObjectSet;
+    readonly validatedIssues: IssueGroup.ObjectSet;
   }
 
   export interface Props {
@@ -46,6 +49,12 @@ export namespace GuestArtifact {
      *   display name: 'ByteSize'
      */
     readonly byteSize: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,21 @@ export namespace GuestArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetTriple'
+     *   display name: 'ParityScore'
      */
-    readonly targetTriple: $PropType['string'] | undefined;
+    readonly parityScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +115,12 @@ export namespace GuestArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WasmDigest'
+     */
+    readonly wasmDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface GuestArtifact extends $ObjectTypeDefinition {
     strictProps: GuestArtifact.StrictProps;
     requiredProps: 'artifactId';
     apiName: 'GuestArtifact';
-    description: 'A compiled WASM guest module with provenance and publication metadata, used for parity verification.';
+    description: 'A WASM guest module artifact with provenance metadata, used to verify that the browser-side computation matches the trusted core.';
     displayName: 'Guest Artifact';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface GuestArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      processedEnvelopes: $ObjectMetadata.Link<ErrorEnvelope, true>;
+      validatedIssues: $ObjectMetadata.Link<IssueGroup, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'artifactId';
@@ -163,6 +184,12 @@ export interface GuestArtifact extends $ObjectTypeDefinition {
        *   display name: 'ByteSize'
        */
       byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,21 @@ export interface GuestArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetTriple'
+       *   display name: 'ParityScore'
        */
-      targetTriple: $PropertyDef<'string', 'nullable', 'single'>;
+      parityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +250,12 @@ export interface GuestArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WasmDigest'
+       */
+      wasmDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.GuestArtifact';
     status: 'ACTIVE';

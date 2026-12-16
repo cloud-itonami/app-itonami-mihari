@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-mihari under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,23 @@ export const objErrorEnvelope = defineObject({
   apiName: "ErrorEnvelope",
   displayName: "Error Envelope",
   pluralDisplayName: "Error Envelopes",
-  description: "A Sentry-compatible envelope containing one or more events, ingested from file or API payload.",
+  description: "A Sentry-compatible envelope containing one or more error events, ingested from local files or API responses.",
   primaryKeyPropertyApiName: "envelopeId",
   titlePropertyApiName: "envelopeId",
   implementsInterfaces: interfaceMapping,
   properties: {
     envelopeId: str(),
-    ingestedAt: ts(),
-    eventCount: int(),
+    sourcePath: str(),
     byteLength: int(),
-    sourceFormat: str(),
-    artifactId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    ingestedAt: ts(),
+    isValid: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,22 +154,25 @@ export const objErrorEvent = defineObject({
   apiName: "ErrorEvent",
   displayName: "Error Event",
   pluralDisplayName: "Error Events",
-  description: "A single Sentry-compatible error event extracted from an envelope.",
+  description: "A single Sentry-compatible error event extracted from an envelope, representing one exception occurrence.",
   primaryKeyPropertyApiName: "eventId",
   titlePropertyApiName: "eventId",
   implementsInterfaces: interfaceMapping,
   properties: {
     eventId: str(),
+    issueId: str(),
     occurredAt: ts(),
-    platform: str(),
-    level: str(),
-    message: str(),
-    culprit: str(),
+    exceptionType: str(),
+    stackTraceHash: str(),
+    eventCount: int(),
     envelopeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,23 +182,26 @@ export const objIssueGroup = defineObject({
   apiName: "IssueGroup",
   displayName: "Issue Group",
   pluralDisplayName: "Issue Groups",
-  description: "A grouping of related error events into a single issue, following Sentry grouping semantics.",
-  primaryKeyPropertyApiName: "issueId",
-  titlePropertyApiName: "issueId",
+  description: "A group of error events sharing the same fingerprint, modeled after Sentry's issue grouping algorithm.",
+  primaryKeyPropertyApiName: "issueGroupId",
+  titlePropertyApiName: "issueGroupId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    issueId: str(),
+    issueGroupId: str(),
+    fingerprint: str(),
     title: str(),
-    eventCount: int(),
     firstSeenAt: ts(),
     lastSeenAt: ts(),
     isResolved: bool(),
     eventId: str(),
-    bundleId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,44 +211,24 @@ export const objTriageRecord = defineObject({
   apiName: "TriageRecord",
   displayName: "Triage Record",
   pluralDisplayName: "Triage Records",
-  description: "A triage decision applied to an issue group, recording severity and workflow state.",
+  description: "A triage decision applied to an issue group, capturing severity, assignee, and workflow state.",
   primaryKeyPropertyApiName: "triageId",
   titlePropertyApiName: "triageId",
   implementsInterfaces: interfaceMapping,
   properties: {
     triageId: str(),
-    assignedLevel: str(),
-    workflowState: str(),
+    severity: str(),
+    assignee: str(),
     triagedAt: ts(),
-    notes: str(),
-    issueId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objExportBundle = defineObject({
-  apiName: "ExportBundle",
-  displayName: "Export Bundle",
-  pluralDisplayName: "Export Bundles",
-  description: "A generated export containing issue listings and events in Sentry-compatible JSON and envelope format.",
-  primaryKeyPropertyApiName: "bundleId",
-  titlePropertyApiName: "bundleId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    bundleId: str(),
-    generatedAt: ts(),
-    issueCount: int(),
-    eventCount: int(),
-    format: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEscalated: bool(),
+    issueGroupId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,20 +238,50 @@ export const objGuestArtifact = defineObject({
   apiName: "GuestArtifact",
   displayName: "Guest Artifact",
   pluralDisplayName: "Guest Artifacts",
-  description: "A compiled WASM guest module with provenance and publication metadata, used for parity verification.",
+  description: "A WASM guest module artifact with provenance metadata, used to verify that the browser-side computation matches the trusted core.",
   primaryKeyPropertyApiName: "artifactId",
   titlePropertyApiName: "artifactId",
   implementsInterfaces: interfaceMapping,
   properties: {
     artifactId: str(),
+    wasmDigest: str(),
     byteSize: int(),
     compiledAt: ts(),
-    targetTriple: str(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    parityScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objExportBundle = defineObject({
+  apiName: "ExportBundle",
+  displayName: "Export Bundle",
+  pluralDisplayName: "Export Bundles",
+  description: "A Sentry-compatible JSON and envelope export bundle generated from triaged issue groups for external consumption.",
+  primaryKeyPropertyApiName: "bundleId",
+  titlePropertyApiName: "bundleId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    bundleId: str(),
+    eventCount: int(),
+    issueCount: int(),
+    generatedAt: ts(),
+    isSentryCompatible: bool(),
+    issueGroupId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -239,9 +301,9 @@ export const linkEnvelopeContainsEvent = defineLink({
   toMany: {
     object: objErrorEvent,
     metadata: {
-      apiName: "envelope",
-      displayName: "envelope",
-      pluralDisplayName: "envelope",
+      apiName: "sourceEnvelope",
+      displayName: "sourceEnvelope",
+      pluralDisplayName: "sourceEnvelope",
       visibility: "NORMAL",
     },
   },
@@ -262,9 +324,9 @@ export const linkEventBelongsToIssue = defineLink({
   toMany: {
     object: objIssueGroup,
     metadata: {
-      apiName: "event",
-      displayName: "event",
-      pluralDisplayName: "event",
+      apiName: "memberEvents",
+      displayName: "memberEvents",
+      pluralDisplayName: "memberEvents",
       visibility: "NORMAL",
     },
   },
@@ -285,72 +347,118 @@ export const linkIssueHasTriage = defineLink({
   toMany: {
     object: objTriageRecord,
     metadata: {
-      apiName: "issue",
-      displayName: "issue",
-      pluralDisplayName: "issue",
+      apiName: "triagedIssue",
+      displayName: "triagedIssue",
+      pluralDisplayName: "triagedIssue",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "issueId",
+  manyForeignKeyProperty: "issueGroupId",
 });
 
-export const linkBundleIncludesIssue = defineLink({
-  apiName: "bundleIncludesIssue",
+export const linkGuestArtifactValidatesIssue = defineLink({
+  apiName: "guestArtifactValidatesIssue",
   one: {
-    object: objExportBundle,
+    object: objGuestArtifact,
     metadata: {
-      apiName: "issues",
-      displayName: "issues",
-      pluralDisplayName: "issues",
+      apiName: "validatedIssues",
+      displayName: "validatedIssues",
+      pluralDisplayName: "validatedIssues",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIssueGroup,
     metadata: {
-      apiName: "bundle",
-      displayName: "bundle",
-      pluralDisplayName: "bundle",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "bundleId",
-});
-
-export const linkGuestProducesArtifact = defineLink({
-  apiName: "guestProducesArtifact",
-  one: {
-    object: objGuestArtifact,
-    metadata: {
-      apiName: "processedEnvelopes",
-      displayName: "processedEnvelopes",
-      pluralDisplayName: "processedEnvelopes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objErrorEnvelope,
-    metadata: {
-      apiName: "guest",
-      displayName: "guest",
-      pluralDisplayName: "guest",
+      apiName: "validatingArtifact",
+      displayName: "validatingArtifact",
+      pluralDisplayName: "validatingArtifact",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "artifactId",
 });
 
+export const linkIssueGroupFeedsExport = defineLink({
+  apiName: "issueGroupFeedsExport",
+  one: {
+    object: objIssueGroup,
+    metadata: {
+      apiName: "exportBundles",
+      displayName: "exportBundles",
+      pluralDisplayName: "exportBundles",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objExportBundle,
+    metadata: {
+      apiName: "sourceIssues",
+      displayName: "sourceIssues",
+      pluralDisplayName: "sourceIssues",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "issueGroupId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "mihariErrorSentryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "mihariErrorSentryGovernedRecords",
+      displayName: "mihariErrorSentryGovernedRecords",
+      pluralDisplayName: "mihariErrorSentryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objErrorEnvelope,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "mihariErrorSentryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "mihariErrorSentryDomainItems",
+      displayName: "mihariErrorSentryDomainItems",
+      pluralDisplayName: "mihariErrorSentryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objErrorEnvelope,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionIngestEnvelope = defineCreateObjectAction({
   objectType: objErrorEnvelope,
   apiName: "ingest-envelope",
   displayName: "Ingest Envelope",
-  description: "Parse a Sentry-compatible envelope from file or API payload and create an ErrorEnvelope record with extracted events.",
+  description: "Ingest a Sentry-compatible envelope from a local file or API response, creating an ErrorEnvelope record and extracting contained ErrorEvents.",
   status: "active",
   parameterConfiguration: {
     envelopeId: reqStr(),
-    ingestedAt: reqTs(),
-    eventCount: reqInt(),
+    sourcePath: reqStr(),
     byteLength: reqInt(),
+    ingestedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,12 +471,12 @@ export const actionGroupEventsIntoIssue = defineCreateObjectAction({
   objectType: objIssueGroup,
   apiName: "group-events-into-issue",
   displayName: "Group Events Into Issue",
-  description: "Apply Sentry grouping logic to cluster related ErrorEvents into a new IssueGroup.",
+  description: "Group extracted ErrorEvents by fingerprint into an IssueGroup, computing firstSeenAt, lastSeenAt, and eventCount aggregates.",
   status: "active",
   parameterConfiguration: {
-    issueId: reqStr(),
+    issueGroupId: reqStr(),
+    fingerprint: reqStr(),
     title: reqStr(),
-    eventCount: reqInt(),
     firstSeenAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -382,32 +490,13 @@ export const actionTriageIssue = defineCreateObjectAction({
   objectType: objTriageRecord,
   apiName: "triage-issue",
   displayName: "Triage Issue",
-  description: "Apply a triage decision (severity, workflow state) to an IssueGroup and record the TriageRecord.",
+  description: "Apply a triage decision to an IssueGroup, assigning severity, assignee, and optional escalation status.",
   status: "active",
   parameterConfiguration: {
     triageId: reqStr(),
-    assignedLevel: reqStr(),
-    workflowState: reqStr(),
+    severity: reqStr(),
+    assignee: reqStr(),
     triagedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionExportSentryBundle = defineCreateObjectAction({
-  objectType: objExportBundle,
-  apiName: "export-sentry-bundle",
-  displayName: "Export Sentry Bundle",
-  description: "Generate an export bundle containing issue listings and events in Sentry-compatible JSON or envelope format.",
-  status: "active",
-  parameterConfiguration: {
-    bundleId: reqStr(),
-    generatedAt: reqTs(),
-    issueCount: reqInt(),
-    eventCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +509,32 @@ export const actionVerifyGuestParity = defineCreateObjectAction({
   objectType: objGuestArtifact,
   apiName: "verify-guest-parity",
   displayName: "Verify Guest Parity",
-  description: "Run parity tests comparing guest WASM output against adapter results and record verification status.",
+  description: "Run parity tests between the WASM guest core and the adapter, recording the parityScore and validating the artifact digest.",
   status: "active",
   parameterConfiguration: {
     artifactId: reqStr(),
+    wasmDigest: reqStr(),
     byteSize: reqInt(),
     compiledAt: reqTs(),
-    targetTriple: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionExportSentryBundle = defineCreateObjectAction({
+  objectType: objExportBundle,
+  apiName: "export-sentry-bundle",
+  displayName: "Export Sentry Bundle",
+  description: "Generate a Sentry-compatible JSON and envelope export bundle from triaged IssueGroups, producing a new ExportBundle record.",
+  status: "active",
+  parameterConfiguration: {
+    bundleId: reqStr(),
+    eventCount: reqInt(),
+    issueCount: reqInt(),
+    generatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

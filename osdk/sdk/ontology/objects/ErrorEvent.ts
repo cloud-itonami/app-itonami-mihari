@@ -18,38 +18,41 @@ import type {
 
 export namespace ErrorEvent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'culprit'
     | 'egressPermitted'
     | 'envelopeId'
+    | 'eventCount'
     | 'eventId'
+    | 'exceptionType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'level'
-    | 'message'
+    | 'issueId'
     | 'occurredAt'
-    | 'platform'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'stackTraceHash'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly envelope: $SingleLinkAccessor<ErrorEnvelope>;
     readonly issues: IssueGroup.ObjectSet;
+    readonly sourceEnvelope: $SingleLinkAccessor<ErrorEnvelope>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Culprit'
+     *   display name: 'CreatedAt'
      */
-    readonly culprit: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -65,9 +68,21 @@ export namespace ErrorEvent {
     /**
      *   property status: active
      *
+     *   display name: 'EventCount'
+     */
+    readonly eventCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EventId'
      */
     readonly eventId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExceptionType'
+     */
+    readonly exceptionType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +98,9 @@ export namespace ErrorEvent {
     /**
      *   property status: active
      *
-     *   display name: 'Level'
+     *   display name: 'IssueId'
      */
-    readonly level: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Message'
-     */
-    readonly message: $PropType['string'] | undefined;
+    readonly issueId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,9 +110,21 @@ export namespace ErrorEvent {
     /**
      *   property status: active
      *
-     *   display name: 'Platform'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly platform: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StackTraceHash'
+     */
+    readonly stackTraceHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +167,7 @@ export interface ErrorEvent extends $ObjectTypeDefinition {
     strictProps: ErrorEvent.StrictProps;
     requiredProps: 'eventId';
     apiName: 'ErrorEvent';
-    description: 'A single Sentry-compatible error event extracted from an envelope.';
+    description: 'A single Sentry-compatible error event extracted from an envelope, representing one exception occurrence.';
     displayName: 'Error Event';
     icon: {
       type: 'blueprint';
@@ -155,14 +176,14 @@ export interface ErrorEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      envelope: $ObjectMetadata.Link<ErrorEnvelope, false>;
       issues: $ObjectMetadata.Link<IssueGroup, true>;
+      sourceEnvelope: $ObjectMetadata.Link<ErrorEnvelope, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'eventId';
@@ -171,15 +192,15 @@ export interface ErrorEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Culprit'
+       *   display name: 'CreatedAt'
        */
-      culprit: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +216,21 @@ export interface ErrorEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EventCount'
+       */
+      eventCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EventId'
        */
       eventId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExceptionType'
+       */
+      exceptionType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,15 +246,9 @@ export interface ErrorEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Level'
+       *   display name: 'IssueId'
        */
-      level: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Message'
-       */
-      message: $PropertyDef<'string', 'nullable', 'single'>;
+      issueId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +258,21 @@ export interface ErrorEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Platform'
+       *   display name: 'OntologyVerificationState'
        */
-      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StackTraceHash'
+       */
+      stackTraceHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

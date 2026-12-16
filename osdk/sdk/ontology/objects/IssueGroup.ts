@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ErrorEvent } from './ErrorEvent.js';
 import type { TriageRecord } from './TriageRecord.js';
+import type { GuestArtifact } from './GuestArtifact.js';
 import type { ExportBundle } from './ExportBundle.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,34 +20,44 @@ import type {
 
 export namespace IssueGroup {
   export type PropertyKeys =
-    | 'bundleId'
+    | 'artifactId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'eventCount'
     | 'eventId'
     | 'executionMode'
+    | 'fingerprint'
     | 'firstSeenAt'
     | 'governanceStatus'
     | 'isResolved'
-    | 'issueId'
+    | 'issueGroupId'
     | 'lastSeenAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bundle: $SingleLinkAccessor<ExportBundle>;
-    readonly event: $SingleLinkAccessor<ErrorEvent>;
+    readonly exportBundles: ExportBundle.ObjectSet;
+    readonly memberEvents: $SingleLinkAccessor<ErrorEvent>;
     readonly triageRecords: TriageRecord.ObjectSet;
+    readonly validatingArtifact: $SingleLinkAccessor<GuestArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BundleId'
+     *   display name: 'ArtifactId'
      */
-    readonly bundleId: $PropType['string'] | undefined;
+    readonly artifactId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,12 +73,6 @@ export namespace IssueGroup {
     /**
      *   property status: active
      *
-     *   display name: 'EventCount'
-     */
-    readonly eventCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EventId'
      */
     readonly eventId: $PropType['string'] | undefined;
@@ -77,6 +82,12 @@ export namespace IssueGroup {
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Fingerprint'
+     */
+    readonly fingerprint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,15 +109,27 @@ export namespace IssueGroup {
     /**
      *   property status: active
      *
-     *   display name: 'IssueId'
+     *   display name: 'IssueGroupId'
      */
-    readonly issueId: $PropType['string'];
+    readonly issueGroupId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'LastSeenAt'
      */
     readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,16 +169,16 @@ export interface IssueGroup extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IssueGroup';
-  primaryKeyApiName: 'issueId';
+  primaryKeyApiName: 'issueGroupId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IssueGroup.ObjectSet;
     props: IssueGroup.Props;
     linksType: IssueGroup.Links;
     strictProps: IssueGroup.StrictProps;
-    requiredProps: 'issueId';
+    requiredProps: 'issueGroupId';
     apiName: 'IssueGroup';
-    description: 'A grouping of related error events into a single issue, following Sentry grouping semantics.';
+    description: "A group of error events sharing the same fingerprint, modeled after Sentry's issue grouping algorithm.";
     displayName: 'Issue Group';
     icon: {
       type: 'blueprint';
@@ -164,26 +187,33 @@ export interface IssueGroup extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bundle: $ObjectMetadata.Link<ExportBundle, false>;
-      event: $ObjectMetadata.Link<ErrorEvent, false>;
+      exportBundles: $ObjectMetadata.Link<ExportBundle, true>;
+      memberEvents: $ObjectMetadata.Link<ErrorEvent, false>;
       triageRecords: $ObjectMetadata.Link<TriageRecord, true>;
+      validatingArtifact: $ObjectMetadata.Link<GuestArtifact, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'issueId';
+    primaryKeyApiName: 'issueGroupId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BundleId'
+       *   display name: 'ArtifactId'
        */
-      bundleId: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,12 +229,6 @@ export interface IssueGroup extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventCount'
-       */
-      eventCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EventId'
        */
       eventId: $PropertyDef<'string', 'nullable', 'single'>;
@@ -214,6 +238,12 @@ export interface IssueGroup extends $ObjectTypeDefinition {
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Fingerprint'
+       */
+      fingerprint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -235,15 +265,27 @@ export interface IssueGroup extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssueId'
+       *   display name: 'IssueGroupId'
        */
-      issueId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      issueGroupId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LastSeenAt'
        */
       lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -265,7 +307,7 @@ export interface IssueGroup extends $ObjectTypeDefinition {
     };
     rid: 'ri.IssueGroup';
     status: 'ACTIVE';
-    titleProperty: 'issueId';
+    titleProperty: 'issueGroupId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +317,7 @@ export const IssueGroup = {
   type: 'object',
   apiName: 'IssueGroup',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'issueId',
+  primaryKeyApiName: 'issueGroupId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IssueGroup',
