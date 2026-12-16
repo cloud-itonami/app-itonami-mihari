@@ -14,8 +14,10 @@ export {
   ErrorEnvelope,
   ErrorEvent,
   ExportBundle,
+  RepositoryAnchor,
   GuestArtifact,
   IssueGroup,
+  SekaiShushuDomain,
   TriageRecord,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

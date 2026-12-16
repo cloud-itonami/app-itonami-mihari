@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ErrorEvent } from './ErrorEvent.js';
-import type { GuestArtifact } from './GuestArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +19,40 @@ import type {
 
 export namespace ErrorEnvelope {
   export type PropertyKeys =
-    | 'artifactId'
     | 'byteLength'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'envelopeId'
-    | 'eventCount'
     | 'executionMode'
     | 'governanceStatus'
     | 'ingestedAt'
-    | 'sourceFormat'
+    | 'isValid'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourcePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly events: ErrorEvent.ObjectSet;
-    readonly guest: $SingleLinkAccessor<GuestArtifact>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
-     */
-    readonly artifactId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ByteLength'
      */
     readonly byteLength: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,12 +74,6 @@ export namespace ErrorEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'EventCount'
-     */
-    readonly eventCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -94,9 +92,27 @@ export namespace ErrorEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'SourceFormat'
+     *   display name: 'IsValid'
      */
-    readonly sourceFormat: $PropType['string'] | undefined;
+    readonly isValid: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourcePath'
+     */
+    readonly sourcePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +155,7 @@ export interface ErrorEnvelope extends $ObjectTypeDefinition {
     strictProps: ErrorEnvelope.StrictProps;
     requiredProps: 'envelopeId';
     apiName: 'ErrorEnvelope';
-    description: 'A Sentry-compatible envelope containing one or more events, ingested from file or API payload.';
+    description: 'A Sentry-compatible envelope containing one or more error events, ingested from local files or API responses.';
     displayName: 'Error Envelope';
     icon: {
       type: 'blueprint';
@@ -148,14 +164,15 @@ export interface ErrorEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       events: $ObjectMetadata.Link<ErrorEvent, true>;
-      guest: $ObjectMetadata.Link<GuestArtifact, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'envelopeId';
@@ -164,15 +181,15 @@ export interface ErrorEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
-       */
-      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ByteLength'
        */
       byteLength: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,12 +211,6 @@ export interface ErrorEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventCount'
-       */
-      eventCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,9 +229,27 @@ export interface ErrorEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceFormat'
+       *   display name: 'IsValid'
        */
-      sourceFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourcePath'
+       */
+      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

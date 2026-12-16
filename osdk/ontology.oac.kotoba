@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.miharierrorwatch.ontology
+(ontology cloud.itonami.miharierrorsentry.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-mihari")
-  (:iri-base "https://itonami.cloud/ns/mihari-error-watch#")
+  (:iri-base "https://itonami.cloud/ns/mihari-error-sentry#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :mihari-error-watch/ErrorEnvelope
+  (class :mihari-error-sentry/ErrorEnvelope
     (:extends [:kotoba/Resource])
-    (:implements [:mihari-error-watch/DomainGovernedArtifact])
-    (:primary-key :mihari-error-watch/envelopeId)
-    (:required [:mihari-error-watch/envelopeId :mihari-error-watch/ingestedAt :mihari-error-watch/eventCount :mihari-error-watch/byteLength :mihari-error-watch/sourceFormat :mihari-error-watch/artifactId])
-    (:invariant "Every ErrorEnvelope must have a valid byteLength computed from UTF-8 encoding and a sourceFormat that is one of file, api, or guest.")
-    (:meaning "Ingestion boundary"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mihari-error-sentry/envelopeId)
+    (:required [:mihari-error-sentry/envelopeId :mihari-error-sentry/sourcePath :mihari-error-sentry/byteLength :mihari-error-sentry/ingestedAt :mihari-error-sentry/isValid])
+    (:invariant "An envelope must pass UTF-8 byte-length validation before any contained events are extracted; invalid envelopes are rejected with a structur")
+    (:meaning "governance"))
 
-  (class :mihari-error-watch/ErrorEvent
+  (class :mihari-error-sentry/ErrorEvent
     (:extends [:kotoba/Resource])
-    (:implements [:mihari-error-watch/DomainGovernedArtifact])
-    (:primary-key :mihari-error-watch/eventId)
-    (:required [:mihari-error-watch/eventId :mihari-error-watch/occurredAt :mihari-error-watch/platform :mihari-error-watch/level :mihari-error-watch/message :mihari-error-watch/culprit :mihari-error-watch/envelopeId])
-    (:invariant "An IssueGroup must contain at least one ErrorEvent, and firstSeenAt must be less than or equal to lastSeenAt.")
-    (:meaning "Grouping logic"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mihari-error-sentry/eventId)
+    (:required [:mihari-error-sentry/eventId :mihari-error-sentry/issueId :mihari-error-sentry/occurredAt :mihari-error-sentry/exceptionType :mihari-error-sentry/stackTraceHash :mihari-error-sentry/eventCount :mihari-error-sentry/envelopeId])
+    (:invariant "Two ErrorEvents belong to the same IssueGroup if and only if their stackTraceHash values are identical; grouping is deterministic and order-")
+    (:meaning "classification"))
 
-  (class :mihari-error-watch/IssueGroup
+  (class :mihari-error-sentry/IssueGroup
     (:extends [:kotoba/Resource])
-    (:implements [:mihari-error-watch/DomainGovernedArtifact])
-    (:primary-key :mihari-error-watch/issueId)
-    (:required [:mihari-error-watch/issueId :mihari-error-watch/title :mihari-error-watch/eventCount :mihari-error-watch/firstSeenAt :mihari-error-watch/lastSeenAt :mihari-error-watch/isResolved :mihari-error-watch/eventId :mihari-error-watch/bundleId])
-    (:invariant "A TriageRecord can only be created for an IssueGroup that is not already resolved; workflowState must be one of open, resolved, ignored, or")
-    (:meaning "Triage decision gate"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mihari-error-sentry/issueGroupId)
+    (:required [:mihari-error-sentry/issueGroupId :mihari-error-sentry/fingerprint :mihari-error-sentry/title :mihari-error-sentry/firstSeenAt :mihari-error-sentry/lastSeenAt :mihari-error-sentry/isResolved :mihari-error-sentry/eventId :mihari-error-sentry/artifactId])
+    (:invariant "An IssueGroup cannot be marked isResolved until a TriageRecord exists with severity assigned and isEscalated is false.")
+    (:meaning "workflow"))
 
-  (class :mihari-error-watch/TriageRecord
+  (class :mihari-error-sentry/TriageRecord
     (:extends [:kotoba/Resource])
-    (:implements [:mihari-error-watch/DomainGovernedArtifact])
-    (:primary-key :mihari-error-watch/triageId)
-    (:required [:mihari-error-watch/triageId :mihari-error-watch/assignedLevel :mihari-error-watch/workflowState :mihari-error-watch/triagedAt :mihari-error-watch/notes :mihari-error-watch/issueId])
-    (:invariant "An ExportBundle must have issueCount greater than zero and eventCount greater than or equal to issueCount; format must be json or envelope.")
-    (:meaning "Export serialization"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mihari-error-sentry/triageId)
+    (:required [:mihari-error-sentry/triageId :mihari-error-sentry/severity :mihari-error-sentry/assignee :mihari-error-sentry/triagedAt :mihari-error-sentry/isEscalated :mihari-error-sentry/issueGroupId])
+    (:invariant "A GuestArtifact is considered valid only when parityScore equals 1.0 across all 47 parity rows; any deviation invalidates the artifact for d")
+    (:meaning "verification"))
 
-  (class :mihari-error-watch/ExportBundle
+  (class :mihari-error-sentry/GuestArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:mihari-error-watch/DomainGovernedArtifact])
-    (:primary-key :mihari-error-watch/bundleId)
-    (:required [:mihari-error-watch/bundleId :mihari-error-watch/generatedAt :mihari-error-watch/issueCount :mihari-error-watch/eventCount :mihari-error-watch/format])
-    (:invariant "A GuestArtifact with isPublished true must have a non-zero byteSize and a valid targetTriple; parity verification must pass before publicati")
-    (:meaning "WASM parity verification"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mihari-error-sentry/artifactId)
+    (:required [:mihari-error-sentry/artifactId :mihari-error-sentry/wasmDigest :mihari-error-sentry/byteSize :mihari-error-sentry/compiledAt :mihari-error-sentry/parityScore])
+    (:invariant "An ExportBundle must contain only IssueGroups with at least one TriageRecord; untriaged issues are excluded from the bundle.")
+    (:meaning "output"))
 
-  (class :mihari-error-watch/GuestArtifact
+  (class :mihari-error-sentry/ExportBundle
     (:extends [:kotoba/Resource])
-    (:implements [:mihari-error-watch/DomainGovernedArtifact])
-    (:primary-key :mihari-error-watch/artifactId)
-    (:required [:mihari-error-watch/artifactId :mihari-error-watch/byteSize :mihari-error-watch/compiledAt :mihari-error-watch/targetTriple :mihari-error-watch/isPublished])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mihari-error-sentry/bundleId)
+    (:required [:mihari-error-sentry/bundleId :mihari-error-sentry/eventCount :mihari-error-sentry/issueCount :mihari-error-sentry/generatedAt :mihari-error-sentry/isSentryCompatible :mihari-error-sentry/issueGroupId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A compiled WASM guest module with provenance and publication metadata, used for parity verification."))
+    (:meaning "A Sentry-compatible JSON and envelope export bundle generated from triaged issue groups for external consumption."))
 
-  (relation :mihari-error-watch/envelopeContainsEvent
-    (:from :mihari-error-watch/ErrorEnvelope)
-    (:to :mihari-error-watch/ErrorEvent)
-    (:foreign-key :mihari-error-watch/envelopeId))
+  (relation :mihari-error-sentry/envelopeContainsEvent
+    (:from :mihari-error-sentry/ErrorEnvelope)
+    (:to :mihari-error-sentry/ErrorEvent)
+    (:foreign-key :mihari-error-sentry/envelopeId))
 
-  (relation :mihari-error-watch/eventBelongsToIssue
-    (:from :mihari-error-watch/ErrorEvent)
-    (:to :mihari-error-watch/IssueGroup)
-    (:foreign-key :mihari-error-watch/eventId))
+  (relation :mihari-error-sentry/eventBelongsToIssue
+    (:from :mihari-error-sentry/ErrorEvent)
+    (:to :mihari-error-sentry/IssueGroup)
+    (:foreign-key :mihari-error-sentry/eventId))
 
-  (relation :mihari-error-watch/issueHasTriage
-    (:from :mihari-error-watch/IssueGroup)
-    (:to :mihari-error-watch/TriageRecord)
-    (:foreign-key :mihari-error-watch/issueId))
+  (relation :mihari-error-sentry/issueHasTriage
+    (:from :mihari-error-sentry/IssueGroup)
+    (:to :mihari-error-sentry/TriageRecord)
+    (:foreign-key :mihari-error-sentry/issueGroupId))
 
-  (relation :mihari-error-watch/bundleIncludesIssue
-    (:from :mihari-error-watch/ExportBundle)
-    (:to :mihari-error-watch/IssueGroup)
-    (:foreign-key :mihari-error-watch/bundleId))
+  (relation :mihari-error-sentry/guestArtifactValidatesIssue
+    (:from :mihari-error-sentry/GuestArtifact)
+    (:to :mihari-error-sentry/IssueGroup)
+    (:foreign-key :mihari-error-sentry/artifactId))
 
-  (relation :mihari-error-watch/guestProducesArtifact
-    (:from :mihari-error-watch/GuestArtifact)
-    (:to :mihari-error-watch/ErrorEnvelope)
-    (:foreign-key :mihari-error-watch/artifactId))
+  (relation :mihari-error-sentry/issueGroupFeedsExport
+    (:from :mihari-error-sentry/IssueGroup)
+    (:to :mihari-error-sentry/ExportBundle)
+    (:foreign-key :mihari-error-sentry/issueGroupId))
 
-  (action :mihari-error-watch/ingest-envelope
-    (:target :mihari-error-watch/ErrorEnvelope)
+  (cross-relation :mihari-error-sentry/mihariErrorSentryToRepositoryAnchor
+    (:from :mihari-error-sentry/ErrorEnvelope)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :mihari-error-sentry/repositoryAnchorId))
+
+  (cross-relation :mihari-error-sentry/mihariErrorSentryToCanonicalParent
+    (:from :mihari-error-sentry/ErrorEnvelope)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :mihari-error-sentry/canonicalTargetId))
+
+  (action :mihari-error-sentry/ingest-envelope
+    (:target :mihari-error-sentry/ErrorEnvelope)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Parse a Sentry-compatible envelope from file or API payload and create an ErrorEnvelope record with extracted events."))
+    (:meaning "Ingest a Sentry-compatible envelope from a local file or API response, creating an ErrorEnvelope record and extracting contained ErrorEvents."))
 
-  (action :mihari-error-watch/group-events-into-issue
-    (:target :mihari-error-watch/IssueGroup)
+  (action :mihari-error-sentry/group-events-into-issue
+    (:target :mihari-error-sentry/IssueGroup)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Apply Sentry grouping logic to cluster related ErrorEvents into a new IssueGroup."))
+    (:meaning "Group extracted ErrorEvents by fingerprint into an IssueGroup, computing firstSeenAt, lastSeenAt, and eventCount aggregates."))
 
-  (action :mihari-error-watch/triage-issue
-    (:target :mihari-error-watch/TriageRecord)
+  (action :mihari-error-sentry/triage-issue
+    (:target :mihari-error-sentry/TriageRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Apply a triage decision (severity, workflow state) to an IssueGroup and record the TriageRecord."))
+    (:meaning "Apply a triage decision to an IssueGroup, assigning severity, assignee, and optional escalation status."))
 
-  (action :mihari-error-watch/export-sentry-bundle
-    (:target :mihari-error-watch/ExportBundle)
+  (action :mihari-error-sentry/verify-guest-parity
+    (:target :mihari-error-sentry/GuestArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Generate an export bundle containing issue listings and events in Sentry-compatible JSON or envelope format."))
+    (:meaning "Run parity tests between the WASM guest core and the adapter, recording the parityScore and validating the artifact digest."))
 
-  (action :mihari-error-watch/verify-guest-parity
-    (:target :mihari-error-watch/GuestArtifact)
+  (action :mihari-error-sentry/export-sentry-bundle
+    (:target :mihari-error-sentry/ExportBundle)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run parity tests comparing guest WASM output against adapter results and record verification status."))
+    (:meaning "Generate a Sentry-compatible JSON and envelope export bundle from triaged IssueGroups, producing a new ExportBundle record."))
 
 )

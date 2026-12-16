@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace groupEventsIntoIssue {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bundleId: {
-      displayName: 'BundleId';
+    artifactId: {
+      displayName: 'ArtifactId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,12 +35,6 @@ export namespace groupEventsIntoIssue {
       nullable: false;
       type: 'boolean';
     };
-    eventCount: {
-      displayName: 'EventCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     eventId: {
       displayName: 'EventId';
       multiplicity: false;
@@ -43,6 +43,12 @@ export namespace groupEventsIntoIssue {
     };
     executionMode: {
       displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    fingerprint: {
+      displayName: 'Fingerprint';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,8 +71,8 @@ export namespace groupEventsIntoIssue {
       nullable: true;
       type: 'boolean';
     };
-    issueId: {
-      displayName: 'IssueId';
+    issueGroupId: {
+      displayName: 'IssueGroupId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -76,6 +82,18 @@ export namespace groupEventsIntoIssue {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     title: {
       displayName: 'Title';
@@ -98,20 +116,22 @@ export namespace groupEventsIntoIssue {
   };
 
   /**
-   * Apply Sentry grouping logic to cluster related ErrorEvents into a new IssueGroup.
+   * Group extracted ErrorEvents by fingerprint into an IssueGroup, computing firstSeenAt, lastSeenAt, and eventCount aggregates.
    */
   export interface Params {
-    readonly bundleId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly artifactId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly eventCount: ActionParam.PrimitiveType<'integer'>;
-
     readonly eventId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly fingerprint: ActionParam.PrimitiveType<'string'>;
 
     readonly firstSeenAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -119,9 +139,13 @@ export namespace groupEventsIntoIssue {
 
     readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly issueId: ActionParam.PrimitiveType<'string'>;
+    readonly issueGroupId: ActionParam.PrimitiveType<'string'>;
 
     readonly lastSeenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
 
@@ -133,7 +157,7 @@ export namespace groupEventsIntoIssue {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Apply Sentry grouping logic to cluster related ErrorEvents into a new IssueGroup.
+     * Group extracted ErrorEvents by fingerprint into an IssueGroup, computing firstSeenAt, lastSeenAt, and eventCount aggregates.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: groupEventsIntoIssue.Params,
@@ -148,23 +172,26 @@ export namespace groupEventsIntoIssue {
 }
 
 /**
- * Apply Sentry grouping logic to cluster related ErrorEvents into a new IssueGroup.
+ * Group extracted ErrorEvents by fingerprint into an IssueGroup, computing firstSeenAt, lastSeenAt, and eventCount aggregates.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [bundleId]
+ * @param {ActionParam.PrimitiveType<"string">} [artifactId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} eventCount
  * @param {ActionParam.PrimitiveType<"string">} [eventId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} fingerprint
  * @param {ActionParam.PrimitiveType<"timestamp">} firstSeenAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
- * @param {ActionParam.PrimitiveType<"string">} issueId
+ * @param {ActionParam.PrimitiveType<"string">} issueGroupId
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeenAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,7 +199,7 @@ export namespace groupEventsIntoIssue {
 export interface groupEventsIntoIssue extends ActionDefinition<groupEventsIntoIssue.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'groupEventsIntoIssue';
-    description: 'Apply Sentry grouping logic to cluster related ErrorEvents into a new IssueGroup.';
+    description: 'Group extracted ErrorEvents by fingerprint into an IssueGroup, computing firstSeenAt, lastSeenAt, and eventCount aggregates.';
     displayName: 'Group Events Into Issue';
     modifiedEntities: {
       IssueGroup: {

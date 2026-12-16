@@ -23,6 +23,12 @@ export namespace verifyGuestParity {
       nullable: false;
       type: 'integer';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     compiledAt: {
       displayName: 'CompiledAt';
       multiplicity: false;
@@ -53,16 +59,22 @@ export namespace verifyGuestParity {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    targetTriple: {
-      displayName: 'TargetTriple';
+    parityScore: {
+      displayName: 'ParityScore';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,15 +89,23 @@ export namespace verifyGuestParity {
       nullable: false;
       type: 'string';
     };
+    wasmDigest: {
+      displayName: 'WasmDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Run parity tests comparing guest WASM output against adapter results and record verification status.
+   * Run parity tests between the WASM guest core and the adapter, recording the parityScore and validating the artifact digest.
    */
   export interface Params {
     readonly artifactId: ActionParam.PrimitiveType<'string'>;
 
     readonly byteSize: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly compiledAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,19 +117,23 @@ export namespace verifyGuestParity {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetTriple: ActionParam.PrimitiveType<'string'>;
+    readonly parityScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wasmDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run parity tests comparing guest WASM output against adapter results and record verification status.
+     * Run parity tests between the WASM guest core and the adapter, recording the parityScore and validating the artifact digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyGuestParity.Params,
@@ -124,7 +148,7 @@ export namespace verifyGuestParity {
 }
 
 /**
- * Run parity tests comparing guest WASM output against adapter results and record verification status.
+ * Run parity tests between the WASM guest core and the adapter, recording the parityScore and validating the artifact digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -132,20 +156,23 @@ export namespace verifyGuestParity {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactId
  * @param {ActionParam.PrimitiveType<"integer">} byteSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} compiledAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} targetTriple
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [parityScore]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} wasmDigest
  */
 export interface verifyGuestParity extends ActionDefinition<verifyGuestParity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyGuestParity';
-    description: 'Run parity tests comparing guest WASM output against adapter results and record verification status.';
+    description: 'Run parity tests between the WASM guest core and the adapter, recording the parityScore and validating the artifact digest.';
     displayName: 'Verify Guest Parity';
     modifiedEntities: {
       GuestArtifact: {

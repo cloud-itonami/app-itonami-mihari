@@ -18,19 +18,23 @@ import type {
 export namespace ExportBundle {
   export type PropertyKeys =
     | 'bundleId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'eventCount'
     | 'executionMode'
-    | 'format'
     | 'generatedAt'
     | 'governanceStatus'
+    | 'isSentryCompatible'
     | 'issueCount'
+    | 'issueGroupId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly issues: IssueGroup.ObjectSet;
+    readonly sourceIssues: $SingleLinkAccessor<IssueGroup>;
   }
 
   export interface Props {
@@ -40,6 +44,12 @@ export namespace ExportBundle {
      *   display name: 'BundleId'
      */
     readonly bundleId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,12 +77,6 @@ export namespace ExportBundle {
     /**
      *   property status: active
      *
-     *   display name: 'Format'
-     */
-    readonly format: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GeneratedAt'
      */
     readonly generatedAt: $PropType['timestamp'] | undefined;
@@ -85,9 +89,33 @@ export namespace ExportBundle {
     /**
      *   property status: active
      *
+     *   display name: 'IsSentryCompatible'
+     */
+    readonly isSentryCompatible: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IssueCount'
      */
     readonly issueCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IssueGroupId'
+     */
+    readonly issueGroupId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface ExportBundle extends $ObjectTypeDefinition {
     strictProps: ExportBundle.StrictProps;
     requiredProps: 'bundleId';
     apiName: 'ExportBundle';
-    description: 'A generated export containing issue listings and events in Sentry-compatible JSON and envelope format.';
+    description: 'A Sentry-compatible JSON and envelope export bundle generated from triaged issue groups for external consumption.';
     displayName: 'Export Bundle';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface ExportBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      issues: $ObjectMetadata.Link<IssueGroup, true>;
+      sourceIssues: $ObjectMetadata.Link<IssueGroup, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'bundleId';
@@ -157,6 +185,12 @@ export interface ExportBundle extends $ObjectTypeDefinition {
        *   display name: 'BundleId'
        */
       bundleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,12 +218,6 @@ export interface ExportBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Format'
-       */
-      format: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GeneratedAt'
        */
       generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -202,9 +230,33 @@ export interface ExportBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsSentryCompatible'
+       */
+      isSentryCompatible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IssueCount'
        */
       issueCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IssueGroupId'
+       */
+      issueGroupId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/mihari-error-watch-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/mihari-error-sentry-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-mihari-v1';
 /**
